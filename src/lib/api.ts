@@ -21,7 +21,7 @@ export const siteInfo: SiteInfo = {
   name: process.env.NEXT_PUBLIC_SITE_NAME || "Woodcastle",
   tagline: process.env.NEXT_PUBLIC_SITE_TAGLINE || brand.tagline,
   phone: "+91 9074119382",
-  email: "woodcastlechevoor@gmail.com",
+  email: "woodcastlefurniturechevoor@gmail.com",
   address: "Chevoor",
   city: "Thrissur, Kerala",
   postalCode: "680027",
