@@ -69,6 +69,22 @@ export function unwrapItems<T>(data: T[] | { items?: T[] } | null | undefined): 
   return Array.isArray(data.items) ? data.items : [];
 }
 
+/** Largest page the backend serves; it defaults to 12 when no limit is sent. */
+const MAX_PAGE_LIMIT = 100;
+
+/** Items on page 2 onwards, for lists the UI pages through on the client. */
+async function fetchRemainingItems<T>(
+  totalPages: number | undefined,
+  fetchPage: (page: number) => Promise<T[] | { items?: T[] }>
+): Promise<T[]> {
+  const pages = Array.from(
+    { length: Math.max(0, (totalPages ?? 1) - 1) },
+    (_, i) => i + 2
+  );
+  const results = await Promise.all(pages.map(fetchPage));
+  return results.flatMap((result) => unwrapItems(result));
+}
+
 export async function getCategories(): Promise<Category[]> {
   try {
     const flat = unwrapItems(
@@ -89,19 +105,28 @@ export async function getCategoryWithProducts(slug: string): Promise<
   | null
 > {
   try {
+    const productsPath = (page: number) =>
+      `/api/categories/${slug}/products?page=${page}&limit=${MAX_PAGE_LIMIT}`;
+
     const [data, allCategories] = await Promise.all([
       backendFetch<
-        | (Category & { products?: Product[]; items?: Product[] })
-        | {
-            category: Category;
-            items?: Product[];
-            products?: Product[];
-          }
-      >(`/api/categories/${slug}/products`, revalidateOpt),
+        (
+          | (Category & { products?: Product[]; items?: Product[] })
+          | {
+              category: Category;
+              items?: Product[];
+              products?: Product[];
+            }
+        ) & { totalPages?: number }
+      >(productsPath(1), revalidateOpt),
       getCategories(),
     ]);
 
     if (!data || typeof data !== "object") return null;
+
+    const remaining = await fetchRemainingItems<Product>(data.totalPages, (page) =>
+      backendFetch<{ items?: Product[] }>(productsPath(page), revalidateOpt)
+    );
 
     const fromTree = findCategoryBySlug(allCategories, slug);
 
@@ -111,7 +136,10 @@ export async function getCategoryWithProducts(slug: string): Promise<
         parentId: fromTree?.parentId ?? data.category.parentId ?? null,
         parent: fromTree?.parent ?? data.category.parent ?? null,
         children: fromTree?.children ?? data.category.children ?? [],
-        products: unwrapItems({ items: data.items ?? data.products }),
+        products: [
+          ...unwrapItems({ items: data.items ?? data.products }),
+          ...remaining,
+        ],
       };
     }
 
@@ -121,7 +149,10 @@ export async function getCategoryWithProducts(slug: string): Promise<
       parentId: fromTree?.parentId ?? category.parentId ?? null,
       parent: fromTree?.parent ?? category.parent ?? null,
       children: fromTree?.children ?? category.children ?? [],
-      products: unwrapItems({ items: category.items ?? category.products }),
+      products: [
+        ...unwrapItems({ items: category.items ?? category.products }),
+        ...remaining,
+      ],
     };
   } catch {
     return null;
@@ -152,6 +183,27 @@ export async function getProducts(options?: {
         revalidateOpt
       )
     );
+  } catch {
+    return [];
+  }
+}
+
+/** Every matching product (all of them without filters), not just the first page. */
+export async function getAllProducts(options: {
+  search?: string;
+  category?: string;
+} = {}): Promise<Product[]> {
+  try {
+    const fetchPage = (page: number) =>
+      backendFetch<{ items?: Product[]; totalPages?: number }>(
+        `/api/products${queryString({ ...options, page, limit: MAX_PAGE_LIMIT })}`,
+        revalidateOpt
+      );
+    const first = await fetchPage(1);
+    return [
+      ...unwrapItems(first),
+      ...(await fetchRemainingItems<Product>(first.totalPages, fetchPage)),
+    ];
   } catch {
     return [];
   }

@@ -1,7 +1,7 @@
 import {
   getBlogPosts,
   getCategories,
-  getProducts,
+  getAllProducts,
   getSiteUrl,
 } from "@/lib/api";
 import { flattenCategories } from "@/lib/categories";
@@ -13,7 +13,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const [categories, products, posts] = await Promise.all([
     getCategories(),
-    getProducts(),
+    getAllProducts(),
     getBlogPosts(),
   ]);
 
@@ -36,7 +36,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   return [
     ...staticRoutes,
     ...allCategories.map((c) => ({
-      url: `${base}/category/${c.slug}`,
+      url: `${base}/category/${encodeURIComponent(c.slug)}`,
       lastModified: now,
       changeFrequency: "weekly" as const,
       priority: c.parentId ? 0.7 : 0.8,

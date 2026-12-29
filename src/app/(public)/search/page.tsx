@@ -1,5 +1,5 @@
 import { SearchResults } from "@/components/SearchResults";
-import { getCategories, getProducts } from "@/lib/api";
+import { getCategories, getAllProducts } from "@/lib/api";
 import type { Metadata } from "next";
 
 export const revalidate = 60;
@@ -28,11 +28,9 @@ export default async function SearchPage({ searchParams }: Props) {
   const [categories, products] = await Promise.all([
     getCategories(),
     query || categorySlug
-      ? getProducts({
+      ? getAllProducts({
           search: query || undefined,
           category: categorySlug || undefined,
-          page: 1,
-          limit: 48,
         })
       : Promise.resolve([]),
   ]);
