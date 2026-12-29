@@ -24,7 +24,8 @@ import { z } from "zod";
 
 type Values = z.infer<typeof productFormSchema>;
 
-const PRODUCT_DRAFT_KEY = "woodcastle:admin-product-draft";
+// v2: earlier drafts may hold a subcategory the form switched by mistake.
+const PRODUCT_DRAFT_KEY = "woodcastle:admin-product-draft-v2";
 
 type ProductDraft = {
   productId?: string;
@@ -357,24 +358,32 @@ export function ProductForm({
           <label htmlFor="categoryId" className="block text-sm font-medium text-brown-dark">
             Subcategory
           </label>
-          <select
-            id="categoryId"
-            className="w-full rounded-lg border border-brown-light bg-white px-4 py-3 text-base text-brown-dark outline-none focus:border-gold focus:ring-1 focus:ring-gold"
-            {...form.register("categoryId")}
-          >
-            {categoryGroups.length === 0 && (
-              <option value="">No subcategories yet — create one first</option>
-            )}
-            {categoryGroups.map((group) => (
-              <optgroup key={group.main} label={group.main}>
-                {group.children.map((sub) => (
-                  <option key={sub.id} value={sub.id}>
-                    {sub.name}
-                  </option>
+          {/* Controlled: options load after the form opens, and an uncontrolled select
+              would fall back to the first subcategory instead of the product's own. */}
+          <Controller
+            name="categoryId"
+            control={form.control}
+            render={({ field }) => (
+              <select
+                id="categoryId"
+                className="w-full rounded-lg border border-brown-light bg-white px-4 py-3 text-base text-brown-dark outline-none focus:border-gold focus:ring-1 focus:ring-gold"
+                {...field}
+              >
+                {categoryGroups.length === 0 && (
+                  <option value="">No subcategories yet — create one first</option>
+                )}
+                {categoryGroups.map((group) => (
+                  <optgroup key={group.main} label={group.main}>
+                    {group.children.map((sub) => (
+                      <option key={sub.id} value={sub.id}>
+                        {sub.name}
+                      </option>
+                    ))}
+                  </optgroup>
                 ))}
-              </optgroup>
-            ))}
-          </select>
+              </select>
+            )}
+          />
           <p className="text-xs text-brown-light">
             Products must be assigned to a subcategory, not a main category.
           </p>

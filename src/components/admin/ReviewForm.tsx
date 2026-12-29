@@ -121,18 +121,26 @@ export function ReviewForm({
         <label htmlFor="review-product" className="block text-sm font-medium text-brown-dark">
           Product (optional)
         </label>
-        <select
-          id="review-product"
-          {...form.register("productId")}
-          className="w-full rounded-lg border border-brown-light bg-white px-4 py-3 text-base text-brown-dark outline-none focus:border-gold focus:ring-1 focus:ring-gold"
-        >
-          <option value="">Site-wide testimonial (no product)</option>
-          {products.map((p) => (
-            <option key={p.id} value={p.id}>
-              {p.name}
-            </option>
-          ))}
-        </select>
+        {/* Controlled: products load after the form opens, and an uncontrolled select
+            would fall back to "Site-wide" instead of the review's own product. */}
+        <Controller
+          name="productId"
+          control={form.control}
+          render={({ field }) => (
+            <select
+              id="review-product"
+              {...field}
+              className="w-full rounded-lg border border-brown-light bg-white px-4 py-3 text-base text-brown-dark outline-none focus:border-gold focus:ring-1 focus:ring-gold"
+            >
+              <option value="">Site-wide testimonial (no product)</option>
+              {products.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.name}
+                </option>
+              ))}
+            </select>
+          )}
+        />
         <p className="text-xs text-brown-light">
           Leave blank for a general homepage review. Choose a product to show it on that product page.
         </p>
