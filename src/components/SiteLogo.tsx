@@ -31,8 +31,8 @@ export function SiteLogo({
       height={479}
       priority={priority}
       className={cn(
-        "h-auto w-auto object-contain",
-        isFooter ? "h-16 sm:h-[4.5rem]" : "h-12 sm:h-14 lg:h-16",
+        "h-auto object-contain sm:w-auto",
+        isFooter ? "w-[180px] sm:h-[4.5rem]" : "w-[140px] sm:h-14 lg:h-16",
         className
       )}
     />

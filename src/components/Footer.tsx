@@ -126,7 +126,7 @@ export async function Footer() {
         <div className="section-divider mt-12 opacity-40" />
         <p className="mt-6 text-center text-sm text-cream/70">{brand.legacyLine}</p>
         <p className="mt-3 text-center text-xs text-cream/50">
-          © {new Date().getFullYear()} {siteInfo.name}. All Rights Reserved.
+          © {Math.max(2027, new Date().getFullYear())} {siteInfo.name}. All Rights Reserved.
         </p>
         <p className="mt-2 text-center text-xs text-cream/45">
           Website Developed By{" "}
