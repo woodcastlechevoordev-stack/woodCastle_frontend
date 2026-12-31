@@ -61,7 +61,8 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
         <div className="flex h-[4.75rem] shrink-0 items-center justify-between border-b border-brown-light/40 bg-white px-4">
           <Link href="/admin" className="inline-flex min-w-0 items-center">
             <Image
-              src="/brand/logo.png"
+              src="/brand/logo.webp"
+              unoptimized
               alt={`${siteInfo.name} Admin`}
               width={865}
               height={479}

@@ -24,7 +24,8 @@ export function SiteLogo({
 
   const image = (
     <Image
-      src="/brand/logo.png"
+      src="/brand/logo.webp"
+      unoptimized
       alt={ALT}
       width={865}
       height={479}
@@ -34,7 +35,6 @@ export function SiteLogo({
         isFooter ? "h-16 sm:h-[4.5rem]" : "h-12 sm:h-14 lg:h-16",
         className
       )}
-      sizes={isFooter ? "180px" : "(max-width: 640px) 140px, 180px"}
     />
   );
 
